@@ -1,0 +1,130 @@
+{
+ "versions": [
+  {
+   "id": "v001-a073af",
+   "model": "news_only",
+   "groups": [
+    "news",
+    "context"
+   ],
+   "metrics": {
+    "model": "news_only",
+    "status": "ok",
+    "log_loss": 0.7054,
+    "brier": 0.2559,
+    "accuracy_traded": 0.4989,
+    "trades": 1841,
+    "coverage": 0.716,
+    "p_value": 0.5473,
+    "folds_beating_50pct": 3,
+    "folds": 7
+   },
+   "reason": "retrain on data to 2026-12-15 (live features)",
+   "data_period": "2017-01-06..2026-12-15",
+   "previous": null,
+   "created_utc": "2026-12-20T18:07:46.850198+00:00"
+  }
+ ],
+ "production": "v001-a073af",
+ "hypotheses": {
+  "drop:price_action:logreg": {
+   "rows": 3981,
+   "result": {
+    "hypothesis": "drop price_action from logreg",
+    "delta_logloss": 0.01916,
+    "ci_low": 0.0072,
+    "ci_high": 0.03138,
+    "n": 2479,
+    "verdict": "REJECT: group helps"
+   }
+  },
+  "drop:volatility:logreg": {
+   "rows": 3981,
+   "result": {
+    "hypothesis": "drop volatility from logreg",
+    "delta_logloss": 0.0143,
+    "ci_low": 0.00301,
+    "ci_high": 0.02661,
+    "n": 2479,
+    "verdict": "REJECT: group helps"
+   }
+  },
+  "drop:indicators:logreg": {
+   "rows": 3981,
+   "result": {
+    "hypothesis": "drop indicators from logreg",
+    "delta_logloss": -0.00091,
+    "ci_low": -0.00549,
+    "ci_high": 0.00302,
+    "n": 2479,
+    "verdict": "INCONCLUSIVE"
+   }
+  },
+  "drop:structure:logreg": {
+   "rows": 3981,
+   "result": {
+    "hypothesis": "drop structure from logreg",
+    "delta_logloss": 0.01308,
+    "ci_low": 0.00359,
+    "ci_high": 0.02324,
+    "n": 2479,
+    "verdict": "REJECT: group helps"
+   }
+  },
+  "drop:liquidity:logreg": {
+   "rows": 3981,
+   "result": {
+    "hypothesis": "drop liquidity from logreg",
+    "delta_logloss": -0.00523,
+    "ci_low": -0.01084,
+    "ci_high": -0.00038,
+    "n": 2479,
+    "verdict": "ACCEPT: dropping helps"
+   }
+  },
+  "drop:ict_smc:logreg": {
+   "rows": 3981,
+   "result": {
+    "hypothesis": "drop ict_smc from logreg",
+    "delta_logloss": 0.00765,
+    "ci_low": -0.00097,
+    "ci_high": 0.01644,
+    "n": 2479,
+    "verdict": "INCONCLUSIVE"
+   }
+  },
+  "drop:fundamental:logreg": {
+   "rows": 3981,
+   "result": {
+    "hypothesis": "drop fundamental from logreg",
+    "delta_logloss": -0.00015,
+    "ci_low": -0.00953,
+    "ci_high": 0.0093,
+    "n": 2479,
+    "verdict": "INCONCLUSIVE"
+   }
+  },
+  "drop:news:logreg": {
+   "rows": 3981,
+   "result": {
+    "hypothesis": "drop news from logreg",
+    "delta_logloss": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "n": 2479,
+    "verdict": "INCONCLUSIVE"
+   }
+  },
+  "drop:history:logreg": {
+   "rows": 3981,
+   "result": {
+    "hypothesis": "drop history from logreg",
+    "delta_logloss": -0.00516,
+    "ci_low": -0.01159,
+    "ci_high": 0.00044,
+    "n": 2479,
+    "verdict": "INCONCLUSIVE"
+   }
+  }
+ }
+}

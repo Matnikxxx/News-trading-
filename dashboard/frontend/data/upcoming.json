@@ -1,4 +1,20 @@
 {
- "events": [],
+ "events": [
+  {
+   "event": "NFP",
+   "event_id": "NFP_2027-01-08",
+   "release_utc": "2027-01-08 13:30:00+00:00"
+  },
+  {
+   "event": "CPI",
+   "event_id": "CPI_2027-01-13",
+   "release_utc": "2027-01-13 13:30:00+00:00"
+  },
+  {
+   "event": "PPI",
+   "event_id": "PPI_2027-01-14",
+   "release_utc": "2027-01-14 13:30:00+00:00"
+  }
+ ],
  "predictions": []
 }
