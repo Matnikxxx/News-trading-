@@ -40,6 +40,13 @@ TICK_DT = np.dtype([("ms", ">u4"), ("ask", ">u4"), ("bid", ">u4"), ("askv", ">f4
 CANDLE_DT = np.dtype([("sec", ">u4"), ("o", ">u4"), ("c", ">u4"), ("l", ">u4"), ("h", ">u4"), ("v", ">f4")])
 
 
+def _empty(cols: list[str]) -> pd.DataFrame:
+    # Typed empty frame: an object-dtype ts column breaks Timestamp comparisons downstream.
+    df = pd.DataFrame({c: pd.Series(dtype=float) for c in cols})
+    df["ts"] = pd.Series(dtype="datetime64[ns, UTC]")
+    return df[cols]
+
+
 def _check_sane(inst: str, values: np.ndarray) -> None:
     lo, hi = INSTRUMENTS[inst]["sane"]
     if len(values) and not (lo <= float(np.median(values)) <= hi):
@@ -53,7 +60,7 @@ def ticks_hour(inst: str, hour_utc: datetime) -> pd.DataFrame:
     url = f"{BASE}/{spec['dukascopy']}/{h.year}/{h.month - 1:02d}/{h.day:02d}/{h.hour:02d}h_ticks.bi5"
     arr = _decode(cached_get(http(), url, "dukascopy", allow_404=True), TICK_DT)
     if not len(arr):
-        return pd.DataFrame(columns=["ts", "bid", "ask", "bidv", "askv"])
+        return _empty(["ts", "bid", "ask", "bidv", "askv"])
     sc = spec["scale"]
     df = pd.DataFrame({
         "ts": pd.Timestamp(h).tz_convert("UTC") + pd.to_timedelta(arr["ms"].astype(np.int64), unit="ms"),
@@ -68,7 +75,7 @@ def _candles(inst: str, url: str, start: datetime) -> pd.DataFrame:
     arr = _decode(cached_get(http(), url, "dukascopy", allow_404=True), CANDLE_DT)
     cols = ["ts", "open", "high", "low", "close", "volume"]
     if not len(arr):
-        return pd.DataFrame(columns=cols)
+        return _empty(cols)
     sc = INSTRUMENTS[inst]["scale"]
     df = pd.DataFrame({
         "ts": pd.Timestamp(start).tz_convert("UTC") + pd.to_timedelta(arr["sec"].astype(np.int64), unit="s"),
@@ -102,7 +109,7 @@ def minute_candles_range(inst: str, start: datetime, end: datetime) -> pd.DataFr
         d += timedelta(days=1)
     frames = [f for f in frames if len(f)]
     if not frames:
-        return pd.DataFrame(columns=["ts", "open", "high", "low", "close", "volume"])
+        return _empty(["ts", "open", "high", "low", "close", "volume"])
     df = pd.concat(frames, ignore_index=True)
     return df[(df.ts >= pd.Timestamp(start)) & (df.ts < pd.Timestamp(end))].reset_index(drop=True)
 
@@ -114,6 +121,6 @@ def hour_candles_range(inst: str, start: datetime, end: datetime) -> pd.DataFram
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
     frames = [f for f in frames if len(f)]
     if not frames:
-        return pd.DataFrame(columns=["ts", "open", "high", "low", "close", "volume"])
+        return _empty(["ts", "open", "high", "low", "close", "volume"])
     df = pd.concat(frames, ignore_index=True)
     return df[(df.ts >= pd.Timestamp(start)) & (df.ts < pd.Timestamp(end))].reset_index(drop=True)
