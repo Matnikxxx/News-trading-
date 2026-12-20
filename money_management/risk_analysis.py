@@ -25,7 +25,8 @@ def binomial_p_value(k: int, n: int, p0: float = 0.5) -> float:
     """One-sided P(X >= k) under H0 hit-rate p0: is accuracy better than chance?"""
     if n == 0:
         return float("nan")
-    return float(sum(math.comb(n, i) * p0 ** i * (1 - p0) ** (n - i) for i in range(k, n + 1)))
+    from scipy.stats import binom  # exact sum overflows float for n > ~1000
+    return float(binom.sf(k - 1, n, p0))
 
 
 def prob_losing_streak(win_rate: float, streak: int, n: int, runs: int = 20000, seed: int = 3) -> float:
