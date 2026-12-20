@@ -1,0 +1,19 @@
+# Instrument registry. Prices come from the Dukascopy public datafeed (bid/ask ticks, UTC).
+# scale: integer divisor used by the Dukascopy .bi5 format.
+# usd_sign: +1 if the instrument rises when USD strengthens, -1 if it falls, 0 = not a USD cross.
+# quote_usd: "direct" = quote currency is USD (P&L already USD); "inverse" = divide P&L by price.
+# contract: units per 1.0 lot. commission: USD per lot round trip (spread is taken from real ticks).
+# doji_tol: |close-open| at or below this price distance counts as a DOJI (explicit, per instrument).
+# sane: [min,max] plausible price over 2017-2026; values outside abort collection (scale check).
+instruments:
+  XAUUSD:  {dukascopy: XAUUSD,       scale: 1000,   usd_sign: -1, quote_usd: direct,  contract: 100,    commission: 0.0, pip: 0.1,    doji_tol: 0.05,    sane: [900, 6000],     asset: metal}
+  EURUSD:  {dukascopy: EURUSD,       scale: 100000, usd_sign: -1, quote_usd: direct,  contract: 100000, commission: 7.0, pip: 0.0001, doji_tol: 0.00002, sane: [0.9, 1.4],      asset: fx}
+  GBPUSD:  {dukascopy: GBPUSD,       scale: 100000, usd_sign: -1, quote_usd: direct,  contract: 100000, commission: 7.0, pip: 0.0001, doji_tol: 0.00002, sane: [1.0, 1.6],      asset: fx}
+  USDJPY:  {dukascopy: USDJPY,       scale: 1000,   usd_sign: 1,  quote_usd: inverse, contract: 100000, commission: 7.0, pip: 0.01,   doji_tol: 0.002,   sane: [95, 170],       asset: fx}
+  AUDUSD:  {dukascopy: AUDUSD,       scale: 100000, usd_sign: -1, quote_usd: direct,  contract: 100000, commission: 7.0, pip: 0.0001, doji_tol: 0.00002, sane: [0.5, 0.9],      asset: fx}
+  USDCAD:  {dukascopy: USDCAD,       scale: 100000, usd_sign: 1,  quote_usd: inverse, contract: 100000, commission: 7.0, pip: 0.0001, doji_tol: 0.00002, sane: [1.1, 1.6],      asset: fx}
+  NZDUSD:  {dukascopy: NZDUSD,       scale: 100000, usd_sign: -1, quote_usd: direct,  contract: 100000, commission: 7.0, pip: 0.0001, doji_tol: 0.00002, sane: [0.5, 0.8],      asset: fx}
+  NAS100:  {dukascopy: USATECHIDXUSD, scale: 1000,  usd_sign: 0,  quote_usd: direct,  contract: 1,      commission: 0.0, pip: 1.0,    doji_tol: 0.5,     sane: [4000, 30000],   asset: index}
+  US30:    {dukascopy: USA30IDXUSD,  scale: 1000,   usd_sign: 0,  quote_usd: direct,  contract: 1,      commission: 0.0, pip: 1.0,    doji_tol: 1.0,     sane: [15000, 55000],  asset: index}
+  SPX500:  {dukascopy: USA500IDXUSD, scale: 1000,   usd_sign: 0,  quote_usd: direct,  contract: 1,      commission: 0.0, pip: 0.1,    doji_tol: 0.1,     sane: [1800, 8500],    asset: index}
+  BTCUSD:  {dukascopy: BTCUSD,       scale: 10,     usd_sign: -1, quote_usd: direct,  contract: 1,      commission: 0.0, pip: 1.0,    doji_tol: 2.0,     sane: [500, 250000],   asset: crypto}

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFP · CPI · PPI First-Minute Research Terminal</title>
+<style>
+.viz-root{color-scheme:light;--page:#f9f9f9;--surface-1:#fff;--text-primary:#191919;--text-secondary:#666;--grid:#e7e7e7;--axis:#c2c2c2;
+ --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--good:#006c10;--critical:#dc3c3d;--border:rgba(11,11,11,.10)}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--page:#0b0b0b;--surface-1:#191919;--text-primary:#efefef;
+ --text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--good:#53c556;--critical:#eb6263;--border:rgba(255,255,255,.10)}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--page:#0b0b0b;--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;
+ --axis:#474747;--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--good:#53c556;--critical:#eb6263;--border:rgba(255,255,255,.10)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.viz-root{background:var(--page);color:var(--text-primary);min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--surface-1);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0 12px 0 0}
+nav button,.filters button{font:inherit;border:1px solid var(--border);background:transparent;color:var(--text-primary);padding:5px 10px;border-radius:6px;cursor:pointer}
+nav button[aria-selected="true"],.filters button[aria-pressed="true"]{background:var(--text-primary);color:var(--surface-1)}
+.filters{display:flex;gap:6px;margin-left:auto;align-items:center}
+.filters span{color:var(--text-secondary);margin-right:4px}
+main{padding:20px;max-width:1300px;margin:0 auto}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:16px;min-width:0}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--text-secondary);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile .v{font-size:26px;font-weight:600}
+.tile .l{color:var(--text-secondary);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{color:var(--text-secondary);font-weight:600;position:sticky;top:0;background:var(--surface-1)}
+.scroll{max-height:520px;overflow:auto}
+.ok{color:var(--good);font-weight:600}.bad{color:var(--critical);font-weight:600}
+.muted{color:var(--text-secondary)}
+.note{color:var(--text-secondary);font-size:12px;margin-top:8px}
+.banner{border:1px solid var(--border);border-left:4px solid var(--series-2);background:var(--surface-1);padding:10px 14px;border-radius:8px;margin-bottom:16px}
+svg text{fill:var(--text-secondary);font-size:11px}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;z-index:20}
+label.f{display:flex;flex-direction:column;font-size:12px;color:var(--text-secondary);gap:3px}
+label.f input,label.f select{font:inherit;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-primary)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+pre.doc{white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;max-height:640px;overflow:auto}
+details{margin:4px 0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+ <h1>NFP · CPI · PPI first-minute research terminal</h1>
+ <nav role="tablist">
+  <button data-tab="overview" aria-selected="true">Overview</button>
+  <button data-tab="upcoming">Upcoming</button>
+  <button data-tab="accuracy">Historical accuracy</button>
+  <button data-tab="history">Event history</button>
+  <button data-tab="money">Money simulator</button>
+  <button data-tab="research">AI research centre</button>
+ </nav>
+ <div class="filters" role="group" aria-label="Event filter"><span>Event</span>
+  <button data-ev="ALL" aria-pressed="true">All three</button><button data-ev="NFP" aria-pressed="false">NFP</button>
+  <button data-ev="CPI" aria-pressed="false">CPI</button><button data-ev="PPI" aria-pressed="false">PPI</button>
+ </div>
+</header>
+<main>
+ <div class="banner" id="status">Loading…</div>
+
+ <section id="overview">
+  <div class="tiles" id="tiles"></div>
+  <div class="grid">
+   <div class="card"><h2>Yearly out-of-sample accuracy (traded calls)</h2><div id="ov-yearly"></div></div>
+   <div class="card"><h2>Next releases</h2><div id="ov-next"></div></div>
+   <div class="card"><h2>Paper trading account</h2><div id="ov-paper"></div></div>
+  </div>
+ </section>
+
+ <section id="upcoming" hidden>
+  <div class="card"><h2>Upcoming NFP / CPI / PPI predictions</h2><div id="up-table"></div>
+  <p class="note">Predictions are generated ~5-30 minutes before each release by the scheduled workflow and stored in an append-only, hash-chained file. They are never edited after the release.</p></div>
+ </section>
+
+ <section id="accuracy" hidden>
+  <div class="grid">
+   <div class="card"><h2>Accuracy by year</h2><div id="acc-year"></div></div>
+   <div class="card"><h2>Accuracy by instrument</h2><div id="acc-inst"></div></div>
+   <div class="card"><h2>Confidence vs actual hit rate</h2><div id="acc-cal"></div></div>
+   <div class="card"><h2>BUY / SELL / SPIKE performance</h2><div id="acc-sig"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Year table</h2><div id="acc-table" class="scroll"></div></div>
+ </section>
+
+ <section id="history" hidden>
+  <div class="card"><h2>Every out-of-sample prediction</h2>
+   <div class="form">
+    <label class="f">Year<select id="h-year"></select></label>
+    <label class="f">Instrument<select id="h-inst"></select></label>
+    <label class="f">Outcome<select id="h-out"><option value="">all</option><option>correct</option><option>wrong</option><option>doji</option><option>no trade</option></select></label>
+   </div>
+   <div id="h-table" class="scroll"></div></div>
+ </section>
+
+ <section id="money" hidden>
+  <div class="grid">
+   <div class="card"><h2>Measured: your $300 / $100-per-release plan</h2><div class="legend" id="eq-legend"></div><div id="eq-chart"></div><div id="eq-table"></div></div>
+   <div class="card"><h2>Account growth simulator (HYPOTHETICAL)</h2>
+    <div class="form">
+     <label class="f">Starting account $<input id="s-start" type="number" value="300" min="1"></label>
+     <label class="f">Allocation per release $<input id="s-alloc" type="number" value="100" min="1"></label>
+     <label class="f">Leverage 1:<input id="s-lev" type="number" value="1000" min="1"></label>
+     <label class="f">Target multiple<input id="s-mult" type="number" value="2" step="0.5" min="1.1"></label>
+     <label class="f">Payout definition<select id="s-def"><option value="total_payout">total payout (2x: $100→$200)</option><option value="profit_multiple">profit multiple (2x: +$200)</option></select></label>
+     <label class="f">Win rate %<input id="s-wr" type="number" value="55" min="1" max="99"></label>
+     <label class="f">Releases<input id="s-n" type="number" value="36" min="1" max="500"></label>
+     <label class="f">Withdraw % of profit<input id="s-wd" type="number" value="0" min="0" max="100"></label>
+    </div>
+    <div id="s-out"></div><div id="s-chart"></div>
+    <p class="note">Projection with random independent outcomes at the win rate you enter. Losing trades lose the full allocation (stop-based sizing). Not a forecast: compare the win rate with the measured accuracy.</p>
+   </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Measured exit grid (top configurations)</h2><div id="grid-table" class="scroll"></div></div>
+  <div class="card" style="margin-top:16px"><h2>1:1000 leverage view</h2><div id="lev-table" class="scroll"></div></div>
+ </section>
+
+ <section id="research" hidden>
+  <div class="grid">
+   <div class="card"><h2>Model comparison</h2><div id="r-models" class="scroll"></div></div>
+   <div class="card"><h2>Model versions</h2><div id="r-versions" class="scroll"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Research documents</h2><select id="r-doc"></select><pre class="doc" id="r-text"></pre></div>
+ </section>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+</div>
+<script>
+"use strict";
+const S = {ev: "ALL", summary: null, history: [], upcoming: null, live: null, research: null};
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
+const pct = v => v == null ? "–" : (v * 100).toFixed(1) + "%";
+const num = (v, d = 2) => v == null || isNaN(v) ? "–" : Number(v).toFixed(d);
+const evOk = e => S.ev === "ALL" || e === S.ev;
+
+async function load(name) { try { const r = await fetch("data/" + name, {cache: "no-store"}); return r.ok ? r.json() : null; } catch { return null; } }
+
+function table(host, cols, rows) {
+  host.replaceChildren();
+  if (!rows.length) { host.append(el("p", {class: "muted"}, "No rows yet.")); return; }
+  const t = el("table"), hr = el("tr");
+  cols.forEach(c => hr.append(el("th", {}, c[0])));
+  t.append(el("thead")); t.tHead.append(hr);
+  const tb = el("tbody");
+  rows.forEach(r => { const tr = el("tr"); cols.forEach(c => { const v = c[1](r); const td = el("td"); if (v instanceof Node) td.append(v); else td.textContent = v; tr.append(td); }); tb.append(tr); });
+  t.append(tb); host.append(t);
+}
+
+// ---------- tooltip ----------
+const tip = $("tip");
+function showTip(ev, lines) { tip.replaceChildren(...lines.map((l, i) => el(i ? "div" : "strong", {}, l))); tip.style.display = "block";
+  tip.style.left = Math.min(ev.clientX + 12, innerWidth - 220) + "px"; tip.style.top = ev.clientY + 12 + "px"; }
+const hideTip = () => tip.style.display = "none";
+
+// ---------- charts (SVG, one axis, thin marks, 50% reference line) ----------
+const NS = "http://www.w3.org/2000/svg";
+const sv = (tag, a = {}) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
+
+function barChart(host, items, {ref = 0.5, fmt = pct, max = 1} = {}) {
+  host.replaceChildren();
+  if (!items.length) { host.append(el("p", {class: "muted"}, "No measured data yet.")); return; }
+  const W = 520, H = 220, L = 40, B = 28, T = 8, bw = Math.min(46, (W - L - 10) / items.length - 6);
+  const svg = sv("svg", {viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": "bar chart"});
+  const y = v => T + (H - T - B) * (1 - v / max);
+  for (let g = 0; g <= 4; g++) { const v = max * g / 4; svg.append(sv("line", {x1: L, x2: W, y1: y(v), y2: y(v), stroke: "var(--grid)"}));
+    const t = sv("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end"}); t.textContent = fmt(v); svg.append(t); }
+  items.forEach((d, i) => {
+    const x = L + 8 + i * (bw + 6), v = d.v ?? 0, top = y(v), h = Math.max(0, y(0) - top);
+    const p = sv("path", {d: `M${x},${y(0)}V${top + Math.min(4, h)}q0,-4 4,-4h${bw - 8}q4,0 4,4V${y(0)}Z`, fill: "var(--series-1)", tabindex: 0});
+    const on = e => showTip(e, [fmt(d.v), d.label, ...(d.extra || [])]);
+    p.addEventListener("pointermove", on); p.addEventListener("focus", e => on({clientX: x + 60, clientY: top + 80})); p.addEventListener("pointerleave", hideTip); p.addEventListener("blur", hideTip);
+    const hit = sv("rect", {x, y: T, width: bw, height: H - T - B, fill: "transparent"}); hit.addEventListener("pointermove", on); hit.addEventListener("pointerleave", hideTip);
+    svg.append(hit, p);
+    const t = sv("text", {x: x + bw / 2, y: H - 10, "text-anchor": "middle"}); t.textContent = d.label; svg.append(t);
+  });
+  if (ref != null) { svg.append(sv("line", {x1: L, x2: W, y1: y(ref), y2: y(ref), stroke: "var(--text-primary)", "stroke-dasharray": "4 3", "stroke-width": 1}));
+    const t = sv("text", {x: W - 4, y: y(ref) - 4, "text-anchor": "end"}); t.textContent = "coin flip"; svg.append(t); }
+  host.append(svg);
+}
+
+function lineChart(host, series, {yfmt = v => "$" + Math.round(v)} = {}) {
+  host.replaceChildren();
+  const all = series.flatMap(s => s.values);
+  if (!all.length) { host.append(el("p", {class: "muted"}, "No measured trades yet.")); return; }
+  const W = 520, H = 220, L = 50, B = 22, T = 8, n = Math.max(...series.map(s => s.values.length));
+  let lo = Math.min(...all, 0), hi = Math.max(...all); if (hi === lo) hi = lo + 1;
+  const x = i => L + (W - L - 10) * (n > 1 ? i / (n - 1) : 0), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const svg = sv("svg", {viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": "line chart"});
+  for (let g = 0; g <= 4; g++) { const v = lo + (hi - lo) * g / 4; svg.append(sv("line", {x1: L, x2: W, y1: y(v), y2: y(v), stroke: "var(--grid)"}));
+    const t = sv("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end"}); t.textContent = yfmt(v); svg.append(t); }
+  series.forEach(s => svg.append(sv("polyline", {points: s.values.map((v, i) => `${x(i)},${y(v)}`).join(" "), fill: "none", stroke: s.color, "stroke-width": 2})));
+  const cross = sv("line", {y1: T, y2: H - B, stroke: "var(--axis)", visibility: "hidden"}); svg.append(cross);
+  const hit = sv("rect", {x: L, y: T, width: W - L, height: H - T - B, fill: "transparent"});
+  hit.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); const px = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - 10) * (n - 1)))); cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    showTip(e, [`after trade ${i}`, ...series.map(s => `${s.name}: ${s.values[i] == null ? "–" : yfmt(s.values[i])}`)]); });
+  hit.addEventListener("pointerleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); });
+  svg.append(hit); host.append(svg);
+}
+
+// ---------- views ----------
+function filteredHistory() { return S.history.filter(r => evOk(r.event)); }
+
+function score(rows) {
+  const tr = rows.filter(r => r.signal !== "NO TRADE"), sc = tr.filter(r => r.correct === 0 || r.correct === 1);
+  const k = sc.filter(r => r.correct === 1).length;
+  return {trades: tr.length, correct: k, wrong: sc.length - k, dojis: tr.filter(r => r.direction === "DOJI").length,
+    skipped: rows.length - tr.length, acc: sc.length ? k / sc.length : null};
+}
+function groupBy(rows, f) { const m = new Map(); rows.forEach(r => { const k = f(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return [...m.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]))); }
+
+function renderOverview() {
+  const rows = filteredHistory(), s = score(rows), wf = score(rows.filter(r => r.fold !== "holdout")), ho = score(rows.filter(r => r.fold === "holdout"));
+  const tiles = [["Walk-forward accuracy", pct(wf.acc), `${wf.correct} correct / ${wf.wrong} wrong`], ["Holdout accuracy", pct(ho.acc), `${ho.trades} trades (untouched period)`],
+    ["Predictions evaluated", String(rows.length), `${s.skipped} NO TRADE, ${s.dojis} doji`], ["Model", S.summary?.model ?? "–", S.summary?.walk_forward_period ?? ""]];
+  const pf = S.live?.portfolio; if (pf) tiles.push(["Paper account", "$" + num(pf.balance), `withdrawn $${num(pf.withdrawn)} · ${pf.trades} trades`]);
+  $("tiles").replaceChildren(...tiles.map(([l, v, sub]) => { const d = el("div", {class: "tile"}); d.append(el("div", {class: "l"}, l), el("div", {class: "v"}, v), el("div", {class: "l"}, sub)); return d; }));
+  barChart($("ov-yearly"), groupBy(rows, r => r.release_utc.slice(0, 4)).map(([y, g]) => { const c = score(g); return {label: y, v: c.acc, extra: [`${c.correct}/${c.correct + c.wrong} correct`]}; }));
+  const ups = (S.upcoming?.events || []).filter(e => evOk(e.event)).slice(0, 6);
+  table($("ov-next"), [["Event", r => r.event], ["Release (your local time)", r => new Date(r.release_utc).toLocaleString()]], ups);
+  const tr = (S.live?.paper_trades || []).slice(-8).reverse();
+  table($("ov-paper"), [["Prediction", r => r.prediction_id], ["Correct", r => r.review?.correct == null ? "–" : r.review.correct ? "yes" : "no"], ["P&L", r => r.trade ? "$" + num(r.trade.pnl_conservative) : "no trade"]], tr);
+}
+
+function renderUpcoming() {
+  const preds = (S.upcoming?.predictions || []).filter(p => evOk(p.event));
+  const evs = (S.upcoming?.events || []).filter(e => evOk(e.event));
+  const rows = evs.flatMap(e => { const ps = preds.filter(p => p.event_id === e.event_id); return ps.length ? ps : [{event: e.event, event_id: e.event_id, release_utc: e.release_utc, instrument: "–", signal: "pending (generated ~30 min before release)"}]; });
+  table($("up-table"), [["Event", r => r.event], ["Instrument", r => r.instrument], ["Prediction", r => r.signal], ["Confidence", r => r.confidence == null ? "–" : pct(r.confidence)],
+    ["P(bull)", r => r.p_bull == null ? "–" : pct(r.p_bull)], ["P(spike)", r => r.p_spike == null ? "–" : pct(r.p_spike)], ["Expected range", r => num(r.expected_range, 5)],
+    ["Event time (local)", r => new Date(r.release_utc).toLocaleString()], ["Status", r => new Date(r.release_utc) > new Date() ? "upcoming" : "completed"],
+    ["Evidence", r => { if (!r.risks) return ""; const d = el("details"); d.append(el("summary", {}, "why"), el("pre", {class: "doc"}, JSON.stringify({fundamental: r.fundamental, levels: r.technical_levels, news: r.news, top_features: r.top_features, similar: r.similar_events, risks: r.risks, invalidation: r.invalidation}, null, 1))); return d; }]], rows);
+}
+
+function renderAccuracy() {
+  const rows = filteredHistory();
+  const mk = (key) => groupBy(rows, key).map(([k, g]) => { const c = score(g); return {label: String(k), v: c.acc, extra: [`${c.correct}/${c.correct + c.wrong} correct, ${c.dojis} doji, ${c.skipped} skipped`], c}; });
+  const years = mk(r => r.release_utc.slice(0, 4));
+  barChart($("acc-year"), years); barChart($("acc-inst"), mk(r => r.instrument)); barChart($("acc-sig"), mk(r => r.signal).filter(d => d.label !== "NO TRADE"));
+  const traded = rows.filter(r => r.signal !== "NO TRADE" && (r.correct === 0 || r.correct === 1));
+  const bins = [[.5, .55], [.55, .6], [.6, .65], [.65, .7], [.7, 1.01]].map(([a, b]) => { const g = traded.filter(r => r.confidence >= a && r.confidence < b);
+    return {label: `${Math.round(a * 100)}-${Math.min(100, Math.round(b * 100))}%`, v: g.length ? g.filter(r => r.correct === 1).length / g.length : null, extra: [`n=${g.length}`, `mean conf ${g.length ? pct(g.reduce((s, r) => s + r.confidence, 0) / g.length) : "–"}`]}; });
+  barChart($("acc-cal"), bins);
+  table($("acc-table"), [["Year", d => d.label], ["Trades", d => d.c.trades], ["Correct", d => d.c.correct], ["Wrong", d => d.c.wrong], ["Dojis", d => d.c.dojis], ["Skipped", d => d.c.skipped], ["Accuracy", d => pct(d.v)]], years);
+}
+
+function fillSelect(id, vals) { const s = $(id), cur = s.value; s.replaceChildren(el("option", {value: ""}, "all"), ...vals.map(v => el("option", {value: v}, v))); s.value = vals.includes(cur) ? cur : ""; }
+function renderHistory() {
+  const rows = filteredHistory();
+  fillSelect("h-year", [...new Set(rows.map(r => r.release_utc.slice(0, 4)))].sort());
+  fillSelect("h-inst", [...new Set(rows.map(r => r.instrument))].sort());
+  const y = $("h-year").value, i = $("h-inst").value, o = $("h-out").value;
+  const out = r => r.signal === "NO TRADE" ? "no trade" : r.direction === "DOJI" ? "doji" : r.correct === 1 ? "correct" : r.correct === 0 ? "wrong" : "missing";
+  const f = rows.filter(r => (!y || r.release_utc.startsWith(y)) && (!i || r.instrument === i) && (!o || out(r) === o)).slice().reverse().slice(0, 600);
+  table($("h-table"), [["Event", r => r.event_id], ["Instr.", r => r.instrument], ["Prediction", r => r.signal], ["Conf.", r => pct(r.confidence)], ["Actual", r => r.direction ?? "–"],
+    ["Result", r => { const t = out(r); return el("span", {class: t === "correct" ? "ok" : t === "wrong" ? "bad" : "muted"}, t === "correct" ? "✔ correct" : t === "wrong" ? "✘ wrong" : t); }],
+    ["O/H/L/C", r => [r.open, r.high, r.low, r.close].map(v => num(v, 5)).join(" / ")], ["Range act./pred.", r => `${num(r.range, 5)} / ${num(r.expected_range, 5)}`],
+    ["Evidence", r => { const d = el("details"); let ev = {}; try { ev = JSON.parse(r.evidence || "{}"); } catch {} d.append(el("summary", {}, "open"), el("pre", {class: "doc"}, JSON.stringify(ev, null, 1))); return d; }]], f);
+}
+
+function renderMoney() {
+  const plan = S.summary?.user_plan || {}, names = Object.keys(plan), colors = ["var(--series-1)", "var(--series-2)"];
+  $("eq-legend").replaceChildren(...names.map((n, i) => { const s = el("span"); const sw = el("i"); sw.style.background = colors[i]; s.append(sw, document.createTextNode(n.replaceAll("_", " "))); return s; }));
+  lineChart($("eq-chart"), names.map((n, i) => ({name: n, color: colors[i], values: plan[n].fixed.equity_curve})));
+  table($("eq-table"), [["Payout definition", n => n.replaceAll("_", " ")], ["Trades", n => plan[n].fixed.trades], ["Win rate", n => pct(plan[n].fixed.win_rate)], ["Final balance", n => "$" + num(plan[n].fixed.final_balance)],
+    ["Withdraw policy wealth", n => "$" + num(plan[n].withdraw.total_wealth)], ["Max DD", n => num(plan[n].fixed.max_drawdown_pct, 1) + "%"], ["Longest losing streak", n => plan[n].fixed.longest_losing_streak], ["Depleted", n => plan[n].fixed.depleted ? "yes" : "no"]], names);
+  table($("grid-table"), [["Stop", r => r.stop], ["Target R", r => r.target_r ?? "time exit"], ["Exit s", r => r.exit_s], ["Trades", r => r.trades], ["Win rate", r => pct(r.win_rate)], ["Total P&L", r => "$" + num(r.total_pnl)],
+    ["Expectancy", r => "$" + num(r.expectancy)], ["Profit factor", r => num(r.profit_factor)], ["Ambiguous", r => r.ambiguous]], S.summary?.exit_grid_top || []);
+  table($("lev-table"), [["Instrument", r => r.instrument], ["Median stop", r => num(r.median_stop_dist, 5)], ["Units (risk $100)", r => num(r.risk_units, 1)], ["Margin @1:1000", r => "$" + num(r.risk_margin_usd)],
+    ["Notional", r => "$" + num(r.risk_notional_usd, 0)], ["$100-margin stop distance", r => num(r.margin_mode_stop_dist, 5)], ["Worst measured loss", r => "$" + num(r.worst_measured_loss_usd)], ["Losses > stake", r => r.losses_over_stake]], S.summary?.leverage || []);
+  simulate();
+}
+
+function simulate() {
+  const v = id => Number($(id).value), start = v("s-start"), alloc = v("s-alloc"), m = v("s-mult"), wr = v("s-wr") / 100, n = Math.round(v("s-n")), wd = v("s-wd") / 100;
+  const winR = $("s-def").value === "total_payout" ? m - 1 : m, runs = 2000;
+  let seed = 12345; const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const finals = [], med = Array(n + 1).fill(0).map(() => []); let ruined = 0;
+  for (let k = 0; k < runs; k++) { let bal = start, out = 0; med[0].push(start);
+    for (let i = 1; i <= n; i++) { if (bal < alloc) { med[i].push(bal + out); continue; } const stake = alloc; const pnl = rnd() < wr ? winR * stake : -stake; bal += pnl;
+      if (pnl > 0 && wd > 0) { out += pnl * wd; bal -= pnl * wd; } med[i].push(bal + out); }
+    if (bal < alloc) ruined++; finals.push(bal + out); }
+  const q = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(p * (s.length - 1))]; };
+  const be = 1 / (winR + 1);
+  $("s-out").replaceChildren(el("p", {}, `HYPOTHETICAL: median wealth $${num(q(finals, .5))} (5%: $${num(q(finals, .05))}, 95%: $${num(q(finals, .95))}); P(account can no longer fund $${alloc}) = ${pct(ruined / runs)}; break-even win rate ${pct(be)}. Leverage 1:${v("s-lev")} changes margin used, not the loss per trade, under stop-based sizing.`));
+  lineChart($("s-chart"), [{name: "median", color: "var(--series-1)", values: med.map(a => q(a, .5))}, {name: "5th pct", color: "var(--series-2)", values: med.map(a => q(a, .05))}]);
+}
+
+function renderResearch() {
+  const ms = S.summary?.models || [];
+  table($("r-models"), [["Model", r => r.model], ["Status", r => r.status], ["Log loss", r => num(r.log_loss, 4)], ["Accuracy", r => pct(r.accuracy_traded)], ["Trades", r => r.trades ?? "–"], ["p", r => num(r.p_value, 4)]], ms);
+  table($("r-versions"), [["Version", r => r.id], ["Model", r => r.model], ["Reason", r => r.reason], ["Data", r => r.data_period]], (S.research?.registry?.versions || []).slice().reverse());
+  const docs = S.research?.documents || {}, sel = $("r-doc"), names = Object.keys(docs);
+  if (sel.options.length !== names.length) { sel.replaceChildren(...names.map(n => el("option", {value: n}, n))); }
+  $("r-text").textContent = docs[sel.value] || "No research documents yet.";
+}
+
+function renderAll() { renderOverview(); renderUpcoming(); renderAccuracy(); renderHistory(); renderMoney(); renderResearch(); }
+
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b)); document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== b.dataset.tab); }));
+document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => {
+  S.ev = b.dataset.ev; document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderAll(); }));
+["h-year", "h-inst", "h-out"].forEach(id => $(id).addEventListener("change", renderHistory));
+document.querySelectorAll("#money input, #money select").forEach(i => i.addEventListener("input", simulate));
+$("r-doc").addEventListener("change", renderResearch);
+
+(async () => {
+  [S.summary, S.history, S.upcoming, S.live, S.research] = await Promise.all(["summary.json", "history.json", "upcoming.json", "live.json", "research.json"].map(load));
+  S.history = (S.history || []).filter(r => ["NFP", "CPI", "PPI"].includes(r.event));
+  $("status").textContent = S.summary ? `Measured out-of-sample results. Walk-forward ${S.summary.walk_forward_period}; holdout ${S.summary.holdout_period}. Generated ${S.summary.generated}. Projections are labelled HYPOTHETICAL.`
+    : "No backtest results published yet. Run the 'Historical backtest' workflow (see README). Upcoming releases and the simulator still work.";
+  renderAll();
+})();
+</script>
+</body>
+</html>

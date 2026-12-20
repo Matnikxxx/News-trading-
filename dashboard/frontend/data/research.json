@@ -1,0 +1,24 @@
+{
+ "documents": {
+  "BACKTEST_FINDINGS.md": "# Backtest Findings\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "COMBINED_NEWS_STRATEGY.md": "# Combined News Strategy\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "CPI_STRATEGY.md": "# Cpi Strategy\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "ECONOMIC_SURPRISE_RESEARCH.md": "# Economic Surprise Research\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "FAILED_PREDICTIONS.md": "# Failed Predictions\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "GLOBAL_NEWS_ANALYSIS.md": "# Global News Analysis\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "ICT_SMC_RESEARCH.md": "# Ict Smc Research\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "LEARNED_LESSONS.md": "# Learned Lessons\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "MARKET_REGIME_RESEARCH.md": "# Market Regime Research\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "MASTER_STRATEGY.md": "# Master Strategy\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "MODEL_CHANGELOG.md": "# Model Changelog\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "NFP_STRATEGY.md": "# Nfp Strategy\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "PPI_STRATEGY.md": "# Ppi Strategy\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n",
+  "PRICE_ACTION_RULES.md": "# Price Action Rules\n\nStatus: **no measured results yet.** This file is regenerated from out-of-sample evidence by workflow \"2 - Historical backtest + reports\" after workflow \"1 - Collect historical data\" has run.\n\nNo rule is listed until the data supports it.\n"
+ },
+ "registry": {
+  "versions": [],
+  "production": null,
+  "hypotheses": {}
+ },
+ "research_enabled": true
+}

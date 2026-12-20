@@ -1,0 +1,32 @@
+name: 4 - Generate next-event predictions
+on:
+  workflow_dispatch:
+    inputs:
+      window: {description: "Predict releases starting within N minutes", default: "45"}
+  schedule:
+    # Releases are 08:30 ET = 12:30 UTC (summer) / 13:30 UTC (winter). Several attempts because
+    # scheduled runs can start late; predictions are refused once the release time has passed.
+    - cron: "2,12,20 12,13 * * 1-5"
+concurrency: {group: repo-writer, cancel-in-progress: false}
+permissions:
+  contents: write
+jobs:
+  predict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python main.py collect-consensus || true
+      - run: python main.py collect-news || true
+      - run: python main.py predict --window ${{ inputs.window || '45' }}
+      - run: python main.py verify-predictions && python main.py dashboard-data
+      - run: |
+          git config user.name "news-research-bot"; git config user.email "actions@users.noreply.github.com"
+          git add data/predictions data/economic data/news dashboard/frontend/data
+          git diff --cached --quiet || git commit -m "predictions: pre-release records $(date -u +%FT%TZ)"
+          git pull --rebase && git push

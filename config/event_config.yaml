@@ -1,0 +1,44 @@
+# The ONLY three prediction events. Everything under `supporting` is research input, never a prediction target.
+# bls_archive: id used in https://www.bls.gov/bls/news-release/<id>.htm and archives/<id>_MMDDYYYY.htm
+# supporting series are FRED ids; lag_days = minimum days between observation date and safe use
+# (publication lag), so a historical prediction never sees data published after it was made.
+events:
+  NFP:
+    name: US Non-Farm Payrolls (Employment Situation)
+    bls_archive: empsit
+    current_release: https://www.bls.gov/news.release/empsit.nr0.htm
+    schedule_page: https://www.bls.gov/schedule/news_release/empsit.htm
+    instruments: [XAUUSD, EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, NZDUSD, NAS100, US30, SPX500, BTCUSD]
+    supporting:
+      ICSA:      {desc: Initial jobless claims (weekly), lag_days: 5}
+      CCSA:      {desc: Continuing jobless claims (weekly), lag_days: 12}
+      NPPTTL:    {desc: ADP total private employment (monthly level), lag_days: 33}
+      JTSJOL:    {desc: JOLTS job openings, lag_days: 40}
+      DGS2:      {desc: 2-year Treasury yield, lag_days: 1}
+      DTWEXBGS:  {desc: Broad trade-weighted USD index, lag_days: 1}
+      VIXCLS:    {desc: VIX, lag_days: 1}
+  CPI:
+    name: US Consumer Price Index
+    bls_archive: cpi
+    current_release: https://www.bls.gov/news.release/cpi.nr0.htm
+    schedule_page: https://www.bls.gov/schedule/news_release/cpi.htm
+    instruments: [XAUUSD, EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, NZDUSD, NAS100, US30, SPX500, BTCUSD]
+    supporting:
+      DCOILWTICO: {desc: WTI crude oil, lag_days: 1}
+      GASREGW:    {desc: US regular gasoline retail price (weekly), lag_days: 2}
+      T5YIE:      {desc: 5-year breakeven inflation, lag_days: 1}
+      DGS2:       {desc: 2-year Treasury yield, lag_days: 1}
+      DTWEXBGS:   {desc: Broad trade-weighted USD index, lag_days: 1}
+      VIXCLS:     {desc: VIX, lag_days: 1}
+  PPI:
+    name: US Producer Price Index (final demand)
+    bls_archive: ppi
+    current_release: https://www.bls.gov/news.release/ppi.nr0.htm
+    schedule_page: https://www.bls.gov/schedule/news_release/ppi.htm
+    instruments: [XAUUSD, EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, NZDUSD, NAS100, US30, SPX500, BTCUSD]
+    supporting:
+      DCOILWTICO: {desc: WTI crude oil, lag_days: 1}
+      PPIACO:     {desc: PPI all commodities (context), lag_days: 45}
+      DGS2:       {desc: 2-year Treasury yield, lag_days: 1}
+      DTWEXBGS:   {desc: Broad trade-weighted USD index, lag_days: 1}
+      VIXCLS:     {desc: VIX, lag_days: 1}

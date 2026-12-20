@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+data/raw/
+data/processed/paths/
+data/processed/oos_*.csv

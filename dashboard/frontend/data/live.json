@@ -1,0 +1,19 @@
+{
+ "predictions": [],
+ "paper_trades": [],
+ "portfolio": {
+  "start": 300.0,
+  "balance": 300.0,
+  "withdrawn": 0.0,
+  "allocation": 100.0,
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "events": [],
+  "equity": [
+   300.0
+  ],
+  "policy": "fixed $100 per release, profits above $300 withdrawn"
+ },
+ "chain_valid": true
+}
