@@ -100,7 +100,7 @@ def simulate_all(workers: int = 4) -> pd.DataFrame:
     c = c[c.status.isin(["ok", "late_open"])]
     ev = load_events()
     # delayed releases can carry two reference months under one event_id (e.g. Dec 2025): keep the latest
-    ev = ev.sort_values(["release_utc", "reference_period"]).drop_duplicates("event_id", keep="last")
+    ev = ev.sort_values([c for c in ("release_utc", "reference_period") if c in ev]).drop_duplicates("event_id", keep="last")
     z = surprises(ev).set_index("event_id")
     zz = z.surprise_consensus.where(np.isfinite(z.surprise_consensus), np.nan)
     # consensus surprise is in raw units, proxy in z-units: use the sign only, prefer consensus
