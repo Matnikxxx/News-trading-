@@ -64,6 +64,6 @@ jobs:
       - name: Commit processed data
         run: |
           git config user.name "news-research-bot"; git config user.email "actions@users.noreply.github.com"
-          git add data/economic data/news data/processed/*.csv data/processed/event_rows.jsonl data/research_control.json 2>/dev/null || true
+          git add -A   # .gitignore keeps raw downloads and caches out
           git diff --cached --quiet || git commit -m "data: refresh NFP/CPI/PPI dataset"
           git pull --rebase --autostash && git push
