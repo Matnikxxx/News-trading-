@@ -1,0 +1,100 @@
+{
+ "final_config": {
+  "signal": "fade",
+  "entry_s": 60,
+  "exit_s": 900,
+  "stop": "origin",
+  "target_r": 2.0
+ },
+ "configs_tested": 360,
+ "walk_forward": {
+  "trades": 1907,
+  "win_rate": 0.2638,
+  "mean_r": -0.2357,
+  "total_r": -449.46,
+  "p_win_vs_coin": 1.0
+ },
+ "holdout": {
+  "trades": 502,
+  "win_rate": 0.4143,
+  "mean_r": -0.1025,
+  "total_r": -51.44,
+  "p_win_vs_coin": 1.0
+ },
+ "plan": {
+  "holdout": {
+   "releases": 40,
+   "fixed": {
+    "start": 300,
+    "final_balance": 0.0,
+    "withdrawn": 0.0,
+    "total_wealth": 0.0,
+    "net_profit": -300.0,
+    "gross_profit": 217.84,
+    "gross_loss": 517.84,
+    "trades": 10,
+    "wins": 3,
+    "losses": 7,
+    "skipped": 0,
+    "win_rate": 0.3,
+    "max_drawdown_pct": 100.0,
+    "longest_losing_streak": 4,
+    "depleted": true
+   },
+   "withdraw": {
+    "start": 300,
+    "final_balance": 0.0,
+    "withdrawn": 100.0,
+    "total_wealth": 100.0,
+    "net_profit": -200.0,
+    "gross_profit": 203.37,
+    "gross_loss": 403.37,
+    "trades": 8,
+    "wins": 2,
+    "losses": 6,
+    "skipped": 0,
+    "win_rate": 0.25,
+    "max_drawdown_pct": 75.0,
+    "longest_losing_streak": 4,
+    "depleted": true
+   }
+  },
+  "walk_forward_years_instrument_choice_in_sample": {
+   "releases": 143,
+   "fixed": {
+    "start": 300,
+    "final_balance": 0.0,
+    "withdrawn": 0.0,
+    "total_wealth": 0.0,
+    "net_profit": -300.0,
+    "gross_profit": 0.0,
+    "gross_loss": 300.0,
+    "trades": 4,
+    "wins": 0,
+    "losses": 4,
+    "skipped": 0,
+    "win_rate": 0.0,
+    "max_drawdown_pct": 100.0,
+    "longest_losing_streak": 4,
+    "depleted": true
+   },
+   "withdraw": {
+    "start": 300,
+    "final_balance": 0.0,
+    "withdrawn": 0.0,
+    "total_wealth": 0.0,
+    "net_profit": -300.0,
+    "gross_profit": 0.0,
+    "gross_loss": 300.0,
+    "trades": 4,
+    "wins": 0,
+    "losses": 4,
+    "skipped": 0,
+    "win_rate": 0.0,
+    "max_drawdown_pct": 100.0,
+    "longest_losing_streak": 4,
+    "depleted": true
+   }
+  }
+ }
+}
