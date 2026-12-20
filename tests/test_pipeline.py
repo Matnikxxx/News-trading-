@@ -127,3 +127,18 @@ def test_paper_trading_execution(tmp_path, monkeypatch):
     pf = ex.portfolio()
     assert pf["trades"] == 1 and pf["wins"] == 1 and pf["withdrawn"] > 90      # one trade per release, profit withdrawn
     assert ex.execute(now=rel + pd.Timedelta(hours=3)) == []                    # never executed twice
+
+
+def test_post_release_on_noise_reports_no_edge(sandbox, monkeypatch):
+    """Random-walk paths: following or fading the first seconds cannot have an edge after spread."""
+    import backtesting.post_release as pr
+    monkeypatch.setattr(pr, "PROCESSED", sandbox["processed"])
+    monkeypatch.setattr(pr, "OUT", sandbox["reports"] / "post_release")
+    monkeypatch.setattr(pr, "MIN_TRADES", 30)
+    _make_random_data(sandbox)
+    res = pr.run(workers=2)
+    assert res["configs_tested"] > 50
+    for k in ("walk_forward", "holdout"):
+        assert res[k]["trades"] > 0
+        assert res[k]["mean_r"] < 0.1, res[k]
+    assert (sandbox["reports"] / "post_release" / "POST_RELEASE_BACKTEST.md").exists()

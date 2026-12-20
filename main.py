@@ -64,6 +64,8 @@ def main(argv=None):
     p = sub.add_parser("backtest")
     p.add_argument("--variant", default="research", choices=["research", "live"])
     p.add_argument("--fast", action="store_true")
+    p = sub.add_parser("post-release")
+    p.add_argument("--workers", type=int, default=4)
     p = sub.add_parser("predict")
     p.add_argument("--window", type=int, default=45)
     p = sub.add_parser("simulate")
@@ -104,6 +106,10 @@ def main(argv=None):
         print(json.dumps({k: s[k] for k in ("model", "walk_forward_period", "holdout_period")} if "holdout_period" in s
                          else {"model": s["model"]}, indent=1))
         print("walk-forward:", json.dumps(s.get("overall_walk_forward") or s.get("walk_forward"), default=str))
+    elif a.cmd == "post-release":
+        from backtesting.post_release import run as run_post
+        r = run_post(a.workers)
+        print(json.dumps({k: r[k] for k in ("final_config", "configs_tested", "walk_forward", "holdout")}, default=str))
     elif a.cmd == "research":
         if not research_enabled():
             print("[research] disabled via research-control")

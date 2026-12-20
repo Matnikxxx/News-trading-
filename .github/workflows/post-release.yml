@@ -1,0 +1,29 @@
+name: 7 - Post-release strategy backtest
+on:
+  workflow_dispatch:
+concurrency: {group: repo-writer, cancel-in-progress: false}
+permissions:
+  contents: write
+jobs:
+  post-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw
+            data/processed/paths
+          key: rawdata-none
+          restore-keys: rawdata-
+      - run: python main.py post-release --workers 4
+      - name: Commit reports
+        run: |
+          git config user.name "news-research-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A   # .gitignore keeps raw downloads and caches out
+          git diff --cached --quiet || git commit -m "reports: post-release strategy backtest"
+          git pull --rebase --autostash && git push
