@@ -98,7 +98,10 @@ def _sim_row(args) -> list[dict]:
 def simulate_all(workers: int = 4) -> pd.DataFrame:
     c = pd.read_csv(PROCESSED / "candles.csv")
     c = c[c.status.isin(["ok", "late_open"])]
-    z = surprises(load_events()).set_index("event_id")
+    ev = load_events()
+    # delayed releases can carry two reference months under one event_id (e.g. Dec 2025): keep the latest
+    ev = ev.sort_values(["release_utc", "reference_period"]).drop_duplicates("event_id", keep="last")
+    z = surprises(ev).set_index("event_id")
     zz = z.surprise_consensus.where(np.isfinite(z.surprise_consensus), np.nan)
     # consensus surprise is in raw units, proxy in z-units: use the sign only, prefer consensus
     zsign = np.sign(zz).fillna(np.sign(z.surprise_proxy_z))
