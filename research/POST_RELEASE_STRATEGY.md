@@ -60,3 +60,15 @@ after 10 trades with the fixed policy. With the withdraw policy, $100 is left in
    spread must be measured.
 
 Until then: **no trade** on any post-release signal.
+
+## ICT/SMC strategy search (round 2)
+
+Source: `reports/strategy_search/STRATEGY_SEARCH.md`.
+
+- **Search:** 47,154 candidates. The signals were momentum, fade, surprise, liquidity-sweep reversal and displacement-FVG retrace. Each was combined with ICT/SMC pre-release filters (HTF structure, premium/discount, Judas, PO3, FVG/OB bias, liquidity sweeps, midnight open, OTE) and with event x asset subsets.
+- **Verdict: FAIL.** Walk-forward: -0.14R per trade (p 0.91). Holdout: -0.59R (p 0.998). The random-direction null search did no worse.
+- **A recurring in-sample pattern, not proven:**
+  - **Pattern:** momentum on CPI, entered 2-15 s after the release, stop 2x ATR, exit by T+15 min, mostly in indices.
+  - **Filters:** premium/discount or the midnight-open side.
+  - **In-sample strength:** release-clustered p = 0.085, so it is not significant even in-sample.
+- **Forward test:** the only honest next step is to freeze this exact rule now and score it on CPI releases after 2026-12-21. There is no further tuning.
