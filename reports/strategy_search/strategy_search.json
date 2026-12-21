@@ -1,0 +1,95 @@
+{
+ "passed": false,
+ "candidates_searched": 47154,
+ "final": {
+  "signal": "momentum",
+  "entry_s": "15",
+  "exit_s": "900",
+  "stop": "atr2",
+  "target_r": "0.0",
+  "filter": "premium_discount",
+  "ev": "CPI",
+  "asset_set": "all"
+ },
+ "walk_forward": {
+  "trades": 338,
+  "releases": 76,
+  "win_rate": 0.2988,
+  "mean_r": -0.1447,
+  "total_r": -48.89,
+  "t_release_clustered": -1.326,
+  "p_one_sided": 0.9055
+ },
+ "holdout": {
+  "trades": 78,
+  "releases": 14,
+  "win_rate": 0.1795,
+  "mean_r": -0.5947,
+  "total_r": -46.38,
+  "t_release_clustered": -3.496,
+  "p_one_sided": 0.998
+ },
+ "final_in_sample": {
+  "trades": 411,
+  "releases": 93,
+  "win_rate": 0.4063,
+  "mean_r": 0.4249,
+  "total_r": 174.61,
+  "t_release_clustered": 1.381,
+  "p_one_sided": 0.0853
+ },
+ "null_walk_forward": {
+  "trades": 398,
+  "releases": 218,
+  "win_rate": 0.3116,
+  "mean_r": 0.0245,
+  "total_r": 9.74,
+  "t_release_clustered": 0.575,
+  "p_one_sided": 0.2831
+ },
+ "null_holdout": {
+  "trades": 28,
+  "releases": 16,
+  "win_rate": 0.1071,
+  "mean_r": -3.465,
+  "total_r": -97.02,
+  "t_release_clustered": -2.33,
+  "p_one_sided": 0.9829
+ },
+ "plan_holdout": {
+  "fixed": {
+   "start": 300,
+   "final_balance": 0.0,
+   "withdrawn": 0.0,
+   "total_wealth": 0.0,
+   "net_profit": -300.0,
+   "gross_profit": 166.94,
+   "gross_loss": 466.94,
+   "trades": 6,
+   "wins": 1,
+   "losses": 5,
+   "skipped": 0,
+   "win_rate": 0.1667,
+   "max_drawdown_pct": 100.0,
+   "longest_losing_streak": 3,
+   "depleted": true
+  },
+  "withdraw": {
+   "start": 300,
+   "final_balance": 0.0,
+   "withdrawn": 0.0,
+   "total_wealth": 0.0,
+   "net_profit": -300.0,
+   "gross_profit": 166.94,
+   "gross_loss": 466.94,
+   "trades": 6,
+   "wins": 1,
+   "losses": 5,
+   "skipped": 0,
+   "win_rate": 0.1667,
+   "max_drawdown_pct": 100.0,
+   "longest_losing_streak": 3,
+   "depleted": true
+  }
+ }
+}
