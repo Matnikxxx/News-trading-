@@ -38,11 +38,16 @@ from money_management.payout_models import AC, BC, BEFORE, simulate_trade
 from money_management.risk_analysis import binomial_p_value, summary
 
 STAKE = 100.0
-ENTRY_S = (2, 5, 15, 30, 60)
+ENTRY_S = (2, 5, 15, 30, 60, 120, 300)
 EXIT_S = (120, 300, 900)
-STOPS = ("origin", "atr1")
+STOPS = ("origin", "atr1", "atr2")
 TARGETS = (None, 1.0, 2.0)
-SIGNALS = ("momentum", "fade", "surprise", "random")
+SIGNALS = ("momentum", "fade", "surprise", "random", "sweep_reversal", "fvg_retrace")
+SWEEP_WINDOWS = (30, 60, 120)
+ICT_TARGETS = (None, 1.0, 2.0, 3.0)
+# pre-release liquidity levels, as distances in pre-release 5m-ATR units (analysis/price_action.py)
+LEVELS_UP = ("pa_dist_hi30", "liq_dist_pdh", "liq_dist_asia_hi", "liq_dist_london_hi")
+LEVELS_DN = ("pa_dist_lo30", "liq_dist_pdl", "liq_dist_asia_lo", "liq_dist_london_lo")
 MIN_MOVE_SPREADS = 2.0
 MIN_TRADES = 150
 OUT = REPORTS / "post_release"
@@ -78,10 +83,12 @@ def _sim_row(args) -> list[dict]:
             sides["surprise_dn"] = -1
         for sig, side in sides.items():
             for stop in STOPS:
-                sd = max(abs(move), 3 * spread) if stop == "origin" else atr
+                sd = {"origin": max(abs(move), 3 * spread), "atr1": atr, "atr2": 2 * atr}[stop]
                 if not np.isfinite(sd) or sd <= 0:
                     continue
                 for x in EXIT_S:
+                    if x <= e:
+                        continue
                     for t in TARGETS:
                         res = simulate_trade(path, r["instrument"], side, STAKE, sd, t * sd if t else None,
                                              exit_at_s=x, entry_offset_s=e)
@@ -89,9 +96,82 @@ def _sim_row(args) -> list[dict]:
                             continue
                         out.append({"event_id": r["event_id"], "event": r["event"], "instrument": r["instrument"],
                                     "signal": sig, "side": side, "entry_s": e, "exit_s": x, "stop": stop,
-                                    "target_r": t or 0.0, "move_spreads": abs(move) / spread if spread else np.nan,
-                                    "surprise_z": z, "status": res.status,
-                                    "r": res.pnl_conservative / STAKE, "hold_s": res.hold_s})
+                                    "target_r": t or 0.0, "surprise_z": z, "status": res.status,
+                                    "r": res.pnl_conservative / STAKE})
+    return out + _ict_rows(path, r, pre, spread, atr)
+
+
+def _trade(path, r, sig, side, entry_off, w, stop_dist, spread, out, exits=(300, 900)):
+    sd = max(stop_dist, 3 * spread)
+    if not np.isfinite(sd) or sd <= 0:
+        return
+    for x in exits:
+        if x <= entry_off:
+            continue
+        for t in ICT_TARGETS:
+            res = simulate_trade(path, r["instrument"], side, STAKE, sd, t * sd if t else None,
+                                 exit_at_s=x, entry_offset_s=entry_off)
+            if res.status in ("no_data", "infeasible"):
+                continue
+            out.append({"event_id": r["event_id"], "event": r["event"], "instrument": r["instrument"],
+                        "signal": sig, "side": side, "entry_s": w, "exit_s": x, "stop": "structure",
+                        "target_r": t or 0.0, "surprise_z": np.nan, "status": res.status,
+                        "r": res.pnl_conservative / STAKE})
+
+
+def _ict_rows(path: np.ndarray, r: dict, pre: float, spread: float, atr: float) -> list[dict]:
+    """ICT/SMC reactions to the release, decided only from path rows already closed at entry time.
+
+    sweep_reversal (turtle soup / liquidity raid): within W s the release spike takes out the nearest
+      pre-release liquidity level on ONE side and is back inside at T+W -> trade the reversal,
+      stop beyond the sweep extreme.
+    fvg_retrace (displacement + fair value gap): the first 1-minute candles after the release leave a
+      3-candle FVG; enter when price first trades back into the gap, stop beyond the displacement origin.
+    """
+    out = []
+    if not np.isfinite(atr) or atr <= 0:
+        return out
+    mh = (path[:, 0] + path[:, 3]) / 2  # mid of bid/ask highs
+    ml = (path[:, 1] + path[:, 4]) / 2
+    up = [pre + r[k] * atr for k in LEVELS_UP if np.isfinite(r.get(k, np.nan)) and r[k] > 0]
+    dn = [pre + r[k] * atr for k in LEVELS_DN if np.isfinite(r.get(k, np.nan)) and r[k] < 0]
+    for w in SWEEP_WINDOWS:
+        seg_h, seg_l = mh[BEFORE:BEFORE + w], ml[BEFORE:BEFORE + w]
+        now = _mid(path, BEFORE + w - 1)
+        if not len(seg_h) or np.isnan(seg_h).all() or not np.isfinite(now):
+            continue
+        hi, lo = np.nanmax(seg_h), np.nanmin(seg_l)
+        took_up = bool(up) and hi > min(up) and now < min(up)
+        took_dn = bool(dn) and lo < max(dn) and now > max(dn)
+        if took_up and not took_dn:
+            _trade(path, r, "sweep_reversal", -1, w, w, hi - now + spread, spread, out)
+        elif took_dn and not took_up:
+            _trade(path, r, "sweep_reversal", 1, w, w, now - lo + spread, spread, out)
+    # 1-minute candles from the 1-second path (mid)
+    bars = []
+    for k in range(5):
+        a, b = BEFORE + 60 * k, BEFORE + 60 * (k + 1)
+        if b > len(path) or np.isnan(mh[a:b]).all():
+            break
+        bars.append((np.nanmax(mh[a:b]), np.nanmin(ml[a:b])))
+    for k in range(len(bars) - 2):
+        (h0, l0), (h2, l2) = bars[k], bars[k + 2]
+        lo3 = min(b[1] for b in bars[k:k + 3])
+        hi3 = max(b[0] for b in bars[k:k + 3])
+        side = 1 if l2 > h0 else -1 if h2 < l0 else 0
+        if not side:
+            continue
+        start = BEFORE + 60 * (k + 3)
+        edge, far = (l2, h0) if side > 0 else (h2, l0)  # gap edge first touched, far edge = gap failed
+        for i in range(start, min(len(path), BEFORE + 840)):
+            touched = ml[i] <= edge if side > 0 else mh[i] >= edge
+            if touched:
+                px = _mid(path, i)
+                if np.isfinite(px) and (px > far if side > 0 else px < far):
+                    stop = px - lo3 if side > 0 else hi3 - px
+                    _trade(path, r, "fvg_retrace", side, i + 1 - BEFORE, 60 * (k + 3), stop + spread, spread, out, exits=(900,))
+                break
+        break  # first FVG only
     return out
 
 
@@ -105,7 +185,8 @@ def simulate_all(workers: int = 4) -> pd.DataFrame:
     zz = z.surprise_consensus.where(np.isfinite(z.surprise_consensus), np.nan)
     # consensus surprise is in raw units, proxy in z-units: use the sign only, prefer consensus
     zsign = np.sign(zz).fillna(np.sign(z.surprise_proxy_z))
-    cols = ["event_id", "event", "instrument", "spread_normal", "vol_atr5_rel_price"]
+    cols = ["event_id", "event", "instrument", "spread_normal", "vol_atr5_rel_price"] + \
+        [k for k in LEVELS_UP + LEVELS_DN if k in c]
     jobs = [(r, float(zsign.get(r["event_id"], np.nan))) for r in c[cols].to_dict("records")]
     with Pool(workers) as p:
         rows = [x for chunk in p.imap_unordered(_sim_row, jobs, chunksize=20) for x in chunk]

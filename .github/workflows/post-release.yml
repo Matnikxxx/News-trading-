@@ -21,9 +21,10 @@ jobs:
           key: rawdata-none
           restore-keys: rawdata-
       - run: python main.py post-release --workers 4
+      - run: python main.py strategy-search --workers 4
       - name: Commit reports
         run: |
           git config user.name "news-research-bot"; git config user.email "actions@users.noreply.github.com"
           git add -A   # .gitignore keeps raw downloads and caches out
-          git diff --cached --quiet || git commit -m "reports: post-release strategy backtest"
+          git diff --cached --quiet || git commit -m "reports: post-release backtest and ICT/SMC strategy search"
           git pull --rebase --autostash && git push

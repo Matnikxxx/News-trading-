@@ -142,3 +142,19 @@ def test_post_release_on_noise_reports_no_edge(sandbox, monkeypatch):
         assert res[k]["trades"] > 0
         assert res[k]["mean_r"] < 0.1, res[k]
     assert (sandbox["reports"] / "post_release" / "POST_RELEASE_BACKTEST.md").exists()
+
+
+def test_strategy_search_on_noise_fails(sandbox, monkeypatch):
+    """Thousands of candidates on random walks: the best in-sample one must NOT pass out-of-sample."""
+    import backtesting.post_release as pr
+    import backtesting.strategy_search as ss
+    monkeypatch.setattr(pr, "PROCESSED", sandbox["processed"])
+    monkeypatch.setattr(ss, "PROCESSED", sandbox["processed"])
+    monkeypatch.setattr(ss, "OUT", sandbox["reports"] / "strategy_search")
+    monkeypatch.setattr(ss, "MIN_TRADES", 30)
+    _make_random_data(sandbox)
+    res = ss.run(workers=2)
+    assert res["candidates_searched"] > 500
+    assert not res["passed"], res
+    assert res["walk_forward"]["trades"] > 0 and res["holdout"]["trades"] > 0
+    assert (sandbox["reports"] / "strategy_search" / "STRATEGY_SEARCH.md").exists()

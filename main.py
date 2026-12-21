@@ -66,6 +66,8 @@ def main(argv=None):
     p.add_argument("--fast", action="store_true")
     p = sub.add_parser("post-release")
     p.add_argument("--workers", type=int, default=4)
+    p = sub.add_parser("strategy-search")
+    p.add_argument("--workers", type=int, default=4)
     p = sub.add_parser("predict")
     p.add_argument("--window", type=int, default=45)
     p = sub.add_parser("simulate")
@@ -110,6 +112,11 @@ def main(argv=None):
         from backtesting.post_release import run as run_post
         r = run_post(a.workers)
         print(json.dumps({k: r[k] for k in ("final_config", "configs_tested", "walk_forward", "holdout")}, default=str))
+    elif a.cmd == "strategy-search":
+        from backtesting.strategy_search import run as run_search
+        r = run_search(a.workers)
+        print(json.dumps({k: r[k] for k in ("passed", "candidates_searched", "final", "walk_forward", "holdout",
+                                            "null_walk_forward")}, default=str))
     elif a.cmd == "research":
         if not research_enabled():
             print("[research] disabled via research-control")
