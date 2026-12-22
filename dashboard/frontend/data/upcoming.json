@@ -14,6 +14,11 @@
    "event": "PPI",
    "event_id": "PPI_2027-01-14",
    "release_utc": "2027-01-14 13:30:00+00:00"
+  },
+  {
+   "event": "NFP",
+   "event_id": "NFP_2027-02-05",
+   "release_utc": "2027-02-05 13:30:00+00:00"
   }
  ],
  "predictions": []
