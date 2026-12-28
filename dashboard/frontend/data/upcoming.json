@@ -19,6 +19,11 @@
    "event": "NFP",
    "event_id": "NFP_2027-02-05",
    "release_utc": "2027-02-05 13:30:00+00:00"
+  },
+  {
+   "event": "CPI",
+   "event_id": "CPI_2027-02-11",
+   "release_utc": "2027-02-11 13:30:00+00:00"
   }
  ],
  "predictions": []
