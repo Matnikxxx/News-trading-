@@ -24,6 +24,11 @@
    "event": "CPI",
    "event_id": "CPI_2027-02-11",
    "release_utc": "2027-02-11 13:30:00+00:00"
+  },
+  {
+   "event": "PPI",
+   "event_id": "PPI_2027-02-12",
+   "release_utc": "2027-02-12 13:30:00+00:00"
   }
  ],
  "predictions": []
