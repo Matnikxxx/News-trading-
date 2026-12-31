@@ -2,8 +2,11 @@ name: 6 - Deploy dashboard (GitHub Pages)
 on:
   workflow_dispatch: {}
   push:
-    branches: [main]
     paths: ["dashboard/frontend/**"]
+  # bot commits (GITHUB_TOKEN) never trigger push workflows, so redeploy after the jobs that refresh dashboard data
+  workflow_run:
+    workflows: ["2 - Historical backtest + reports", "4 - Generate next-event predictions", "5 - Paper trading"]
+    types: [completed]
 permissions:
   contents: read
   pages: write
